@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: r7-installers
+  annotations:
+    konghq.com/strip-path: "false"
+spec:
+  ingressClassName: kong
+  rules:
+    - host: devr7.retailtecno.com
+      http:
+        paths:
+          - path: /installers/windows
+            pathType: Prefix
+            backend:
+              service:
+                name: r7-installers
+                port:
+                  number: 80

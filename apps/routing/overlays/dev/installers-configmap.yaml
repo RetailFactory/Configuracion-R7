@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: r7-installers-nginx
+data:
+  default.conf: |
+    server {
+      listen 8080;
+      server_name _;
+      root /usr/share/nginx/html;
+      autoindex off;
+
+      location /installers/windows/ {
+        try_files $uri =404;
+        default_type application/octet-stream;
+        add_header Content-Disposition "attachment" always;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+      }
+
+      location / {
+        return 404;
+      }
+    }

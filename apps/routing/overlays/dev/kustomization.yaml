@@ -7,6 +7,10 @@ resources:
   - ../../base
   - ingress-kong-sap-dev-parked.yaml
   - kong-sap-dev-parked.yaml
+  - installers-configmap.yaml
+  - installers-deployment.yaml
+  - installers-service.yaml
+  - installers-ingress.yaml
 
 patches:
   - target:
