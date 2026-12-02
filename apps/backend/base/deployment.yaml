@@ -427,6 +427,27 @@ spec:
                   key: FEL_CONTINGENCY_ENABLED
                   optional: true
 
+            - name: EXTERNAL_TRANSFER_WORKER_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: EXTERNAL_TRANSFER_WORKER_ENABLED
+                  optional: true
+
+            - name: R7_EXTERNAL_SQL_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: R7_EXTERNAL_SQL_USERNAME
+                  optional: true
+
+            - name: R7_EXTERNAL_SQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: R7_EXTERNAL_SQL_PASSWORD
+                  optional: true
+
           startupProbe:
             httpGet:
               path: /api/v1/sync/connectivity
