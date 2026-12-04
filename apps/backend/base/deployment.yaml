@@ -448,6 +448,13 @@ spec:
                   key: R7_EXTERNAL_SQL_PASSWORD
                   optional: true
 
+            - name: R7_EXTERNAL_CONFIG_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets
+                  key: R7_EXTERNAL_CONFIG_ENCRYPTION_KEY
+                  optional: true
+
           startupProbe:
             httpGet:
               path: /api/v1/sync/connectivity
