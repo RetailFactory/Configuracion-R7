@@ -9,7 +9,7 @@ resources:
 
 images:
   - name: docker.io/retailfactory/backend-r7
-    newTag: 3a149bb5
+    newTag: 31ff8fc1
 
 patches:
   # kustomize ignora `$patch: replace` en items de env (el valueFrom del base
