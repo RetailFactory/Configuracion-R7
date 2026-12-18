@@ -8,7 +8,7 @@ resources:
 
 images:
   - name: docker.io/retailfactory/frontend-r7
-    newTag: "aff9811b"
+    newTag: dbb8ce56
 
 patches:
   - target:
