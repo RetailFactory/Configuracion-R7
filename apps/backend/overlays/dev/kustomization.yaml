@@ -56,6 +56,11 @@ patches:
             containers:
               - name: backend
                 env:
+                  - name: RABBITMQ_URL
+                    valueFrom:
+                      secretKeyRef:
+                        name: r7-rabbitmq-client
+                        key: RABBITMQ_URL
                   - name: SSO_MOCK_MODE
                     value: "true"
                   - name: NODE_EXTRA_CA_CERTS
