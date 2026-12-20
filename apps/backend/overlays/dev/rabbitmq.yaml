@@ -1,0 +1,131 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: r7-rabbitmq
+spec:
+  clusterIP: None
+  selector:
+    app: r7-rabbitmq
+  ports:
+    - name: amqp
+      port: 5672
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: r7-rabbitmq
+spec:
+  podSelector:
+    matchLabels:
+      app: r7-rabbitmq
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: backend
+      ports:
+        - protocol: TCP
+          port: 5672
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: r7-rabbitmq
+data:
+  90-r7.conf: |
+    listeners.tcp.default = 5672
+    vm_memory_high_watermark.absolute = 256MiB
+    disk_free_limit.absolute = 19GiB
+    max_message_size = 8388608
+    log.console.level = warning
+    definitions.import_backend = local_filesystem
+    definitions.local.path = /etc/r7/definitions.json
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: r7-rabbitmq
+spec:
+  serviceName: r7-rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      app: r7-rabbitmq
+  template:
+    metadata:
+      labels:
+        app: r7-rabbitmq
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:4-alpine@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS
+              value: "+S 1:1 +A 4 +sbwt none +sbwtdcpu none +sbwtdio none"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 256Mi
+          ports:
+            - name: amqp
+              containerPort: 5672
+          startupProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 30
+            failureThreshold: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
+            - name: config
+              mountPath: /etc/rabbitmq/conf.d/90-r7.conf
+              subPath: 90-r7.conf
+              readOnly: true
+            - name: definitions
+              mountPath: /etc/r7
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: r7-rabbitmq
+        - name: definitions
+          secret:
+            secretName: r7-rabbitmq-definitions
+            defaultMode: 0440
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources:
+          requests:
+            storage: 2Gi

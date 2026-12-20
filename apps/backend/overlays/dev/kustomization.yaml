@@ -6,6 +6,7 @@ namespace: r7-dev
 resources:
   - ../../base
   - sap-service-layer-ca.configmap.yaml
+  - rabbitmq.yaml
 
 images:
   - name: docker.io/retailfactory/backend-r7
