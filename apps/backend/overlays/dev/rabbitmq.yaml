@@ -69,6 +69,14 @@ spec:
       containers:
         - name: rabbitmq
           image: rabbitmq:4-alpine@sha256:7238c0fb55d0f18f338b675113e8d09222a2bf9749cd3bccc74e88a8fae99151
+          # fsGroup can add group permissions on PVC remount. Erlang requires 0600.
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              if [ -f /var/lib/rabbitmq/.erlang.cookie ]; then
+                chmod 0600 /var/lib/rabbitmq/.erlang.cookie
+              fi
+              exec docker-entrypoint.sh rabbitmq-server
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
