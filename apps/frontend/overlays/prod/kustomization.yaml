@@ -10,7 +10,7 @@ images:
   - name: docker.io/retailfactory/frontend-r7
     # Último tag activo en deploy/qa al 2026-08-27, mismo criterio que el
     # backend.
-    newTag: 6f8f7ee5
+    newTag: c1598d3d
 
 patches:
   - target:
