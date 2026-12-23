@@ -6,3 +6,4 @@ namespace: r7-prod
 resources:
   - kong-csv-import-request-size.yaml
   - ingress-kong-prod.yaml
+  - product-csv-import-services.yaml

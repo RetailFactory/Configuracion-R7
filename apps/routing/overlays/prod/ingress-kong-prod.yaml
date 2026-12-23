@@ -11,6 +11,20 @@ spec:
     - host: prodr7.retailtecno.com
       http:
         paths:
+          - path: /bff/catalog/products/import-csv
+            pathType: Exact
+            backend:
+              service:
+                name: frontend-product-csv-import
+                port:
+                  number: 80
+          - path: /api/v1/catalog/products/import-csv
+            pathType: Exact
+            backend:
+              service:
+                name: backend-product-csv-import
+                port:
+                  number: 80
           - path: /api
             pathType: Prefix
             backend:
