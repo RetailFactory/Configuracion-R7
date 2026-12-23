@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - ingress-kong.yaml
   - kong-csv-import-request-size.yaml
+  - product-csv-import-services.yaml
