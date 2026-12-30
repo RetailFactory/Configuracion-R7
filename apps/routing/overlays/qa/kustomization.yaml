@@ -6,3 +6,4 @@ namespace: r7-qa
 resources:
   - kong-csv-import-request-size.yaml
   - ingress-kong-qa.yaml
+  - product-csv-import-services.yaml
